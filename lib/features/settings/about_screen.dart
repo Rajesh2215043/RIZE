@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:rize/app/theme.dart';
 import 'package:rize/core/constants/app_constants.dart';
+import 'package:rize/shared/widgets/how_rize_works_sheet.dart';
 import 'package:rize/shared/widgets/rize_card.dart';
 import 'package:rize/shared/widgets/rize_logo.dart';
 
@@ -70,6 +71,18 @@ class AboutScreen extends StatelessWidget {
                   'RIZE uses native Android AlarmManager, Foreground Services, and BroadcastReceivers for reliable alarms. However, Android prevents any application from firing alarms if the device is powered off or if the user force-stops the app.',
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          RizeCard(
+            onTap: () => showHowRizeWorksSheet(context),
+            padding: const EdgeInsets.all(16),
+            child: const Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text('How RIZE Works', style: TextStyle(fontWeight: FontWeight.w600)),
+                Icon(Icons.chevron_right_rounded),
               ],
             ),
           ),

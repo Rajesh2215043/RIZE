@@ -18,6 +18,8 @@ import 'package:rize/features/challenges/math/math_challenge_widget.dart';
 import 'package:rize/features/challenges/typing/typing_challenge_widget.dart';
 import 'package:rize/features/dashboard/dashboard_screen.dart';
 import 'package:rize/features/dashboard/widgets/alarm_card.dart';
+import 'package:rize/features/onboarding/onboarding_screen.dart';
+import 'package:rize/features/permissions/permissions_screen.dart';
 import 'package:rize/shared/widgets/rize_logo.dart';
 
 void main() {
@@ -421,6 +423,50 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('NAP'), findsOneWidget);
+  });
+
+  testWidgets('PermissionsScreen displays why each permission is needed',
+      (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          permissionProvider.overrideWith(_FakePermissionNotifier.new),
+        ],
+        child: MaterialApp(
+          theme: RizeTheme.dark(),
+          home: const PermissionsScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Why RIZE requests each permission'), findsOneWidget);
+    expect(find.textContaining('post-wake "Are you awake?" check-in'),
+        findsOneWidget);
+    expect(find.textContaining('overnight Doze mode'), findsOneWidget);
+    expect(find.textContaining('top of your lock screen'), findsOneWidget);
+  });
+
+  testWidgets('OnboardingScreen explains how RIZE works on first slide',
+      (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          settingsProvider.overrideWith(_FakeSettingsNotifier.new),
+          permissionProvider.overrideWith(_FakePermissionNotifier.new),
+        ],
+        child: MaterialApp(
+          theme: RizeTheme.dark(),
+          home: const OnboardingScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('01 / HOW RIZE WORKS'), findsOneWidget);
+    expect(find.text('Pick a time & wake-up mission'), findsOneWidget);
+    expect(find.text('RIZE rings over the lock screen'), findsOneWidget);
+    expect(find.text('Solve to silence & check in'), findsOneWidget);
   });
 }
 

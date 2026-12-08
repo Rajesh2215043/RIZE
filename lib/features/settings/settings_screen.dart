@@ -29,6 +29,7 @@ import 'package:rize/features/settings/alarm_defaults_screen.dart';
 import 'package:rize/features/settings/bedtime_routine_screen.dart';
 import 'package:rize/features/settings/wake_guard_screen.dart';
 import 'package:rize/features/sounds/sound_library_screen.dart';
+import 'package:rize/shared/widgets/how_rize_works_sheet.dart';
 import 'package:uuid/uuid.dart';
 
 class SettingsScreen extends ConsumerWidget {
@@ -425,6 +426,11 @@ class SettingsScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 14),
           _sectionHeader('About'),
+          _SettingsRow(
+            icon: Icons.help_outline_rounded,
+            title: 'How RIZE works',
+            onTap: () => showHowRizeWorksSheet(context),
+          ),
           _SettingsRow(
             icon: Icons.info_outline_rounded,
             title: 'About RIZE',

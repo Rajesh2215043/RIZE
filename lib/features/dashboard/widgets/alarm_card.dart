@@ -325,11 +325,13 @@ class AlarmCard extends StatelessWidget {
                           Expanded(
                             child: Text(
                               subtitleParts.join(' · '),
-                              maxLines: 1,
+                              maxLines: 2,
+                              softWrap: true,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
                                 color: RizeColors.textSecondary,
                                 fontSize: 13,
+                                height: 1.32,
                                 fontWeight: FontWeight.w400,
                               ),
                             ),

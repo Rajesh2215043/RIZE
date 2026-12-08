@@ -17,7 +17,9 @@ import 'package:rize/features/alarms/alarm_ringing_screen.dart';
 import 'package:rize/features/challenges/challenge_selection_screen.dart';
 import 'package:rize/features/dashboard/widgets/alarm_card.dart';
 import 'package:rize/features/dashboard/widgets/empty_alarms_state.dart';
+import 'package:rize/features/permissions/permissions_screen.dart';
 import 'package:rize/features/sounds/sound_library_screen.dart';
+import 'package:rize/shared/widgets/how_rize_works_sheet.dart';
 import 'package:rize/shared/widgets/rize_logo.dart';
 import 'package:uuid/uuid.dart';
 
@@ -82,6 +84,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               switch (value) {
                 case 'test':
                   _runTestAlarm(context, ref);
+                case 'how':
+                  showHowRizeWorksSheet(context);
                 case 'challenges':
                   Navigator.of(context).push(
                     MaterialPageRoute(
@@ -103,6 +107,14 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                   contentPadding: EdgeInsets.zero,
                   leading: Icon(Icons.play_arrow_rounded),
                   title: Text('Test alarm'),
+                ),
+              ),
+              PopupMenuItem(
+                value: 'how',
+                child: ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(Icons.help_outline_rounded),
+                  title: Text('How RIZE works'),
                 ),
               ),
               PopupMenuItem(
@@ -163,6 +175,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             final headline = next == null
                 ? 'No upcoming alarms'
                 : 'Alarm in ${TimeFormatter.formatVerboseCountdown(next.remainingFrom(_now))}';
+            final perms = ref.watch(permissionProvider);
 
             return ListView(
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 104),
@@ -183,10 +196,21 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                   onSelectMinutes: (mins) =>
                       _createQuickNap(context, ref, mins),
                 ),
+                if (!perms.isCoreAlarmReady) ...[
+                  const SizedBox(height: 14),
+                  _PermissionAttentionBanner(
+                    onFix: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const PermissionsScreen(),
+                      ),
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 18),
                 if (alarms.isEmpty)
                   EmptyAlarmsState(
                     onCreateAlarm: () => _openCreateAlarm(context),
+                    onHowItWorks: () => showHowRizeWorksSheet(context),
                   )
                 else
                   ...alarms.map(
@@ -537,3 +561,49 @@ class _QuickNapBar extends StatelessWidget {
     );
   }
 }
+
+class _PermissionAttentionBanner extends StatelessWidget {
+  final VoidCallback onFix;
+
+  const _PermissionAttentionBanner({required this.onFix});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        color: RizeColors.warning.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: RizeColors.warning.withValues(alpha: 0.35),
+        ),
+      ),
+      child: Row(
+        children: [
+          const Icon(
+            Icons.warning_amber_rounded,
+            color: RizeColors.warning,
+            size: 20,
+          ),
+          const SizedBox(width: 10),
+          const Expanded(
+            child: Text(
+              'Core alarm permissions needed so alarms ring on time.',
+              style: TextStyle(
+                fontSize: 12.6,
+                height: 1.35,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          TextButton(
+            onPressed: onFix,
+            child: const Text('Fix'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+

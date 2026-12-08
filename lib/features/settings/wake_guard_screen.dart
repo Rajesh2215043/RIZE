@@ -117,6 +117,8 @@ class _WakeGuardScreenState extends ConsumerState<WakeGuardScreen>
                 ),
                 _GuardPermissionCard(
                   title: 'Display Over Other Apps Permission',
+                  whyNeeded:
+                      'Allows RIZE to bring back the active challenge screen immediately if you press Home or Recents before solving it.',
                   status: snap.overlay,
                   onTap: () => ref
                       .read(permissionProvider.notifier)
@@ -124,6 +126,8 @@ class _WakeGuardScreenState extends ConsumerState<WakeGuardScreen>
                 ),
                 _GuardPermissionCard(
                   title: 'Background Battery Permission',
+                  whyNeeded:
+                      'Keeps the alarm service and guard watcher alive in the background without Android suspending RIZE overnight.',
                   status: snap.batteryOptimization,
                   onTap: () => ref
                       .read(permissionProvider.notifier)
@@ -154,11 +158,13 @@ class _WakeGuardScreenState extends ConsumerState<WakeGuardScreen>
 
 class _GuardPermissionCard extends StatelessWidget {
   final String title;
+  final String whyNeeded;
   final PermissionStatusState status;
   final VoidCallback onTap;
 
   const _GuardPermissionCard({
     required this.title,
+    required this.whyNeeded,
     required this.status,
     required this.onTap,
   });
@@ -179,43 +185,64 @@ class _GuardPermissionCard extends StatelessWidget {
           onTap: onTap,
           borderRadius: BorderRadius.circular(18),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 19),
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
             child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  width: 28,
-                  height: 28,
-                  decoration: BoxDecoration(
-                    color: badgeColor,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    satisfied
-                        ? Icons.check_rounded
-                        : Icons.priority_high_rounded,
-                    color: satisfied ? Colors.white : Colors.black,
-                    size: 17,
+                Padding(
+                  padding: const EdgeInsets.only(top: 2),
+                  child: Container(
+                    width: 28,
+                    height: 28,
+                    decoration: BoxDecoration(
+                      color: badgeColor,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      satisfied
+                          ? Icons.check_rounded
+                          : Icons.priority_high_rounded,
+                      color: satisfied ? Colors.white : Colors.black,
+                      size: 17,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
-                  child: Text(
-                    title,
-                    maxLines: 2,
-                    softWrap: true,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 15.5,
-                      fontWeight: FontWeight.w500,
-                      color: scheme.onSurface,
-                    ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        maxLines: 2,
+                        softWrap: true,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 15.5,
+                          fontWeight: FontWeight.w600,
+                          color: scheme.onSurface,
+                        ),
+                      ),
+                      const SizedBox(height: 5),
+                      Text(
+                        whyNeeded,
+                        style: const TextStyle(
+                          fontSize: 12.6,
+                          height: 1.4,
+                          color: RizeColors.textSecondary,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 const SizedBox(width: 8),
-                const Icon(
-                  Icons.chevron_right_rounded,
-                  color: RizeColors.textSecondary,
-                  size: 20,
+                const Padding(
+                  padding: EdgeInsets.only(top: 3),
+                  child: Icon(
+                    Icons.chevron_right_rounded,
+                    color: RizeColors.textSecondary,
+                    size: 20,
+                  ),
                 ),
               ],
             ),
