@@ -163,7 +163,7 @@ class AlarmForegroundService : Service() {
         )
 
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setSmallIcon(R.mipmap.ic_launcher)
+            .setSmallIcon(R.mipmap.ic_launcher_foreground)
             .setContentTitle("RIZE • $alarmLabel")
             .setContentText("Complete your wake-up challenge to stop the alarm")
             .setPriority(NotificationCompat.PRIORITY_MAX)
